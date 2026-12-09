@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>영어 문장 퀴즈</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fbf6ec;
+    --card: #ffffff;
+    --ink: #25211b;
+    --muted: #7a7266;
+    --line: #25211b;
+    --soft: #efe7d8;
+    --accent: #0e8a6d;
+    --accent-soft: #d9f1ea;
+    --good: #15934f;
+    --good-soft: #dff5e6;
+    --bad: #d2432f;
+    --bad-soft: #fde5e0;
+    --sun: #ffd24d;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 17px;
+    line-height: 1.5;
+    word-break: keep-all;
+  }
+  main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 20px 16px calc(40px + env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 28px; margin: 8px 0 2px; letter-spacing: -0.02em; }
+  h2 { font-size: 15px; margin: 26px 0 10px; color: var(--muted); font-weight: 700; }
+  p { margin: 0; }
+  .lead { color: var(--muted); }
+  button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .box {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 4px 0 var(--line);
+  }
+
+  /* 홈 */
+  .sets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .set {
+    text-align: left; padding: 12px 14px; background: var(--card);
+    border: 2px solid var(--soft); border-radius: 14px; color: var(--muted);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .set .tick {
+    flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid #cfc5b2;
+    display: grid; place-items: center; font-size: 15px; font-weight: 800; color: transparent;
+  }
+  .set b { display: block; color: var(--ink); }
+  .set small { display: block; font-size: 13px; line-height: 1.3; }
+  .set[aria-pressed="true"] { border-color: var(--line); background: var(--accent-soft); }
+  .set[aria-pressed="true"] .tick { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .modes { display: grid; gap: 12px; }
+  .mode {
+    display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center;
+    padding: 14px; text-align: left; width: 100%;
+    transition: transform .08s, box-shadow .08s;
+  }
+  .mode:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .mode .ico {
+    width: 48px; height: 48px; border-radius: 12px; background: var(--sun);
+    border: 2px solid var(--line); display: grid; place-items: center; font-weight: 800; font-size: 19px;
+  }
+  .mode b { display: block; font-size: 18px; }
+  .mode small { color: var(--muted); font-size: 14px; }
+  .mode .best { font-size: 13px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .mode:disabled { opacity: .45; box-shadow: none; }
+  .foot { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
+  .linkbtn { background: none; border: 0; padding: 6px 2px; color: var(--muted); text-decoration: underline; font-size: 14px; }
+
+  /* 퀴즈 */
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .x { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--soft); background: var(--card); font-size: 18px; line-height: 1; }
+  .bar { flex: 1; height: 14px; background: var(--soft); border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s; }
+  .count { flex: none; font-weight: 700; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  .q { padding: 22px 18px; text-align: center; }
+  .q .label { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
+  .q .prompt { font-size: 28px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .q .prompt.ko { font-size: 23px; }
+  .q .sub { margin-top: 8px; color: var(--muted); font-size: 16px; }
+  .gap { display: inline-block; min-width: 3.2em; padding: 0 .3em; border-bottom: 4px solid var(--line); color: var(--accent); }
+  .say { margin-top: 12px; border: 2px solid var(--soft); background: var(--card); border-radius: 99px; padding: 6px 14px; font-size: 14px; font-weight: 700; }
+
+  .opts { display: grid; gap: 10px; margin-top: 18px; }
+  .opt {
+    padding: 14px 16px; background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+    box-shadow: 0 3px 0 var(--line); font-size: 19px; font-weight: 600; text-align: left; color: var(--ink);
+  }
+  .opt:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+  .opt.right { background: var(--good-soft); border-color: var(--good); box-shadow: 0 3px 0 var(--good); }
+  .opt.wrong { background: var(--bad-soft); border-color: var(--bad); box-shadow: 0 3px 0 var(--bad); }
+  .opt.dim { opacity: .5; }
+
+  .field {
+    width: 100%; margin-top: 18px; padding: 14px 16px; font: inherit; font-size: 21px; font-weight: 600; color: var(--ink);
+    background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+  }
+  .field:disabled { background: var(--soft); opacity: 1; -webkit-text-fill-color: var(--ink); }
+  .hint { margin-top: 10px; min-height: 28px; text-align: center; color: var(--muted); font-size: 17px; letter-spacing: .02em; }
+
+  .tray {
+    margin-top: 18px; min-height: 64px; padding: 10px; border: 2px dashed #cfc5b2; border-radius: 14px;
+    display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; background: #fffdf8;
+  }
+  .tray.pool { border-style: solid; border-color: transparent; background: none; justify-content: center; padding: 10px 0; margin-top: 8px; }
+  .chip {
+    padding: 9px 13px; background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+    box-shadow: 0 3px 0 var(--line); font-size: 19px; font-weight: 600; color: var(--ink);
+  }
+  .chip.used { visibility: hidden; }
+
+  .actions { margin-top: 16px; display: grid; gap: 10px; }
+  .btn {
+    width: 100%; padding: 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--accent); color: #fff;
+    font-size: 19px; font-weight: 800; box-shadow: 0 4px 0 var(--line);
+  }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+  .btn:disabled { opacity: .4; }
+  .btn.ghost { background: var(--card); color: var(--ink); }
+
+  .fb { margin-top: 16px; padding: 14px 16px; border-radius: 14px; border: 2px solid; }
+  .fb.ok { background: var(--good-soft); border-color: var(--good); }
+  .fb.no { background: var(--bad-soft); border-color: var(--bad); }
+  .fb b { display: block; font-size: 19px; }
+  .fb .ans { font-size: 20px; font-weight: 700; margin-top: 4px; overflow-wrap: anywhere; }
+  .fb .mine { font-size: 15px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+
+  /* 결과 */
+  .res { padding: 26px 18px; text-align: center; }
+  .stars { font-size: 44px; letter-spacing: 6px; line-height: 1; color: #f2b100; }
+  .stars .off { opacity: .2; }
+  .score { font-size: 46px; font-weight: 800; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .review { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .review li { background: var(--card); border: 2px solid var(--soft); border-radius: 12px; padding: 10px 14px; }
+  .review .k { color: var(--muted); font-size: 15px; }
+  .review .e { font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<script>
+/* ───────── 학습 내용 (1~3주차 학습지) ─────────
+   words : [영어, 뜻, 종류]  종류 b=본 문장, e=표현, f=음식 단어
+   blanks: [뜻, 빈칸 문장, 정답, 보기들]
+   sents : [뜻, 문장]  " | " 로 덩어리를 나누고, " || " 뒤의 덩어리는 순서가 바뀌어도 정답,
+           " / " 는 문장(절)을 나눔
+*/
+const SETS = [
+  {
+    id: 'w1', name: '1주차', sub: 'I work + 덧붙이는 표현',
+    words: [
+      ['I work.', '저는 일을 해요.', 'b'],
+      ['I study.', '저는 공부를 해요.', 'b'],
+      ['I cook.', '저는 요리를 해요.', 'b'],
+      ['I exercise.', '저는 운동을 해요.', 'b'],
+      ['I work out.', '저는 운동을 해요.', 'b'],
+      ['every day', '매일', 'e'],
+      ['on weekends', '주말마다', 'e'],
+      ['in the office', '사무실에서', 'e'],
+      ['mainly with books', '주로 책으로', 'e'],
+      ['at home', '집에서', 'e'],
+      ['six hours a day', '하루에 6시간씩', 'e'],
+      ['pretty well', '꽤 잘', 'e'],
+      ['almost every day', '거의 매일', 'e'],
+      ['once in a while', '가끔, 어쩌다 한 번씩', 'e'],
+      ['by myself', '혼자서', 'e'],
+    ],
+    blanks: [
+      ['저는 매일 일을 해요.', 'I work ___.', 'every day', ['on weekends', 'at home', 'pretty well']],
+      ['저는 주말마다 일을 해요.', 'I work ___.', 'on weekends', ['every day', 'in the office', 'once in a while']],
+      ['저는 사무실에서 일을 해요.', 'I work ___.', 'in the office', ['at home', 'by myself', 'on weekends']],
+      ['저는 주로 책으로 공부해요.', 'I study ___.', 'mainly with books', ['six hours a day', 'pretty well', 'at home']],
+      ['저는 요리를 꽤 잘해요.', 'I cook ___.', 'pretty well', ['by myself', 'every day', 'once in a while']],
+      ['저는 가끔 요리를 해요.', 'I cook ___.', 'once in a while', ['almost every day', 'every day', 'on weekends']],
+      ['저는 거의 매일 요리를 해요.', 'I cook ___.', 'almost every day', ['once in a while', 'on weekends', 'pretty well']],
+      ['저는 혼자서 운동해요.', 'I work out ___.', 'by myself', ['at home', 'every day', 'pretty well']],
+      ['저는 하루에 6시간씩 일해요.', 'I work ___.', 'six hours a day', ['every day', 'almost every day', 'on weekends']],
+      ['저는 집에서 공부해요.', 'I ___ at home.', 'study', ['work', 'cook', 'exercise']],
+      ['저는 주말마다 요리해요.', 'I ___ on weekends.', 'cook', ['work', 'study', 'exercise']],
+    ],
+    sents: [
+      ['저는 매일 일을 해요.', 'I | work || every day.'],
+      ['저는 주말마다 일을 해요.', 'I | work || on weekends.'],
+      ['저는 사무실에서 일을 해요.', 'I | work || in the office.'],
+      ['저는 주로 책으로 공부해요.', 'I | study || mainly with books.'],
+      ['저는 집에서 하루에 6시간씩 공부해요.', 'I | study || at home | six hours a day.'],
+      ['저는 주말마다 집에서 공부해요.', 'I | study || at home | on weekends.'],
+      ['저는 요리를 꽤 잘해요.', 'I | cook || pretty well.'],
+      ['저는 거의 매일 요리를 해요.', 'I | cook || almost every day.'],
+      ['저는 가끔 요리를 해요.', 'I | cook || once in a while.'],
+      ['저는 거의 매일 집에서 혼자 운동해요.', 'I | work out || at home | by myself | almost every day.'],
+      ['저는 매일 공부해요.', 'I | study || every day.'],
+      ['저는 집에서 일해요.', 'I | work || at home.'],
+      ['저는 주말마다 운동해요.', 'I | exercise || on weekends.'],
+      ['저는 혼자서 요리해요.', 'I | cook || by myself.'],
+      ['저는 가끔 운동해요.', 'I | exercise || once in a while.'],
+      ['저는 거의 매일 일해요.', 'I | work || almost every day.'],
+      ['저는 사무실에서 하루에 6시간씩 일해요.', 'I | work || in the office | six hours a day.'],
+      ['저는 주말마다 집에서 요리해요.', 'I | cook || at home | on weekends.'],
+      ['저는 거의 매일 혼자서 운동해요.', 'I | exercise || by myself | almost every day.'],
+    ],
+  },
+  {
+    id: 'w2', name: '2주차', sub: 'He works · don\'t / doesn\'t',
+    words: [
+      ['He works.', '그는 일을 해요.', 'b'],
+      ['She studies.', '그녀는 공부를 해요.', 'b'],
+      ['Jane cooks.', '제인은 요리를 해요.', 'b'],
+      ['He exercises.', '그는 운동을 해요.', 'b'],
+      ['I don\'t work.', '저는 일을 하지 않아요.', 'b'],
+      ['I don\'t cook.', '저는 요리를 하지 않아요.', 'b'],
+      ['He doesn\'t work.', '그는 일을 하지 않아요.', 'b'],
+      ['She doesn\'t study.', '그녀는 공부를 하지 않아요.', 'b'],
+      ['hard', '열심히', 'e'],
+      ['by himself', '(그가) 혼자서', 'e'],
+      ['by herself', '(그녀가) 혼자서', 'e'],
+      ['but', '하지만, 근데', 'e'],
+    ],
+    blanks: [
+      ['그는 매일 일을 해요.', 'He ___ every day.', 'works', ['work']],
+      ['그녀는 집에서 공부해요.', 'She ___ at home.', 'studies', ['study', 'studys']],
+      ['제인은 요리를 꽤 잘해요.', 'Jane ___ pretty well.', 'cooks', ['cook']],
+      ['그는 집에서 운동해요.', 'He ___ at home.', 'exercises', ['exercise']],
+      ['저는 주말에는 일을 하지 않아요.', 'I ___ work on weekends.', 'don\'t', ['doesn\'t']],
+      ['그는 열심히 일하지 않아요.', 'He ___ work hard.', 'doesn\'t', ['don\'t']],
+      ['톰은 사무실에서 일하지 않아요.', 'Tom ___ work in the office.', 'doesn\'t', ['don\'t']],
+      ['그녀는 매일 요리하지는 않아요.', 'She doesn\'t ___ every day.', 'cook', ['cooks']],
+      ['그는 열심히 일하지 않아요.', 'He doesn\'t ___ hard.', 'work', ['works']],
+      ['그는 집에서 혼자서 운동해요.', 'He exercises at home by ___.', 'himself', ['myself', 'herself']],
+      ['그녀는 매일 혼자서 공부해요.', 'She studies every day by ___.', 'herself', ['myself', 'himself']],
+      ['저는 혼자서 운동해요.', 'I work out by ___.', 'myself', ['himself', 'herself']],
+      ['그는 열심히 일해요.', 'He works ___.', 'hard', ['at home', 'on weekends']],
+      ['그녀는 요리를 꽤 잘하지만, 매일 하지는 않아요.', 'She cooks pretty well, ___ she doesn\'t cook every day.', 'but', ['hard', 'by']],
+    ],
+    sents: [
+      ['그는 매일 일을 해요.', 'He | works || every day.'],
+      ['그녀는 집에서 하루에 6시간씩 공부해요.', 'She | studies || at home | six hours a day.'],
+      ['제인은 요리를 꽤 잘해요.', 'Jane | cooks || pretty well.'],
+      ['그는 집에서 혼자서 운동해요.', 'He | exercises || at home | by himself.'],
+      ['저는 주말에는 일을 하지 않아요.', 'I | don\'t | work || on weekends.'],
+      ['그는 열심히 일해요.', 'He | works | hard.'],
+      ['그는 열심히 일하지 않아요.', 'He | doesn\'t | work | hard.'],
+      ['그녀는 매일 요리하지는 않아요.', 'She | doesn\'t | cook || every day.'],
+      ['톰은 사무실에서 일하지 않아요.', 'Tom | doesn\'t | work || in the office.'],
+      ['그녀는 요리를 꽤 잘하지만, 매일 하지는 않아요.', 'She | cooks || pretty well, / but | she | doesn\'t | cook || every day.'],
+      ['그녀는 집에서 공부해요.', 'She | studies || at home.'],
+      ['저는 주말에는 요리하지 않아요.', 'I | don\'t | cook || on weekends.'],
+      ['그는 혼자서 운동해요.', 'He | exercises || by himself.'],
+      ['그녀는 열심히 일하지 않아요.', 'She | doesn\'t | work | hard.'],
+      ['제인은 거의 매일 요리해요.', 'Jane | cooks || almost every day.'],
+      ['그는 주로 책으로 공부해요.', 'He | studies || mainly with books.'],
+      ['그녀는 주말마다 혼자서 운동해요.', 'She | exercises || by herself | on weekends.'],
+      ['톰은 집에서 일하지 않아요.', 'Tom | doesn\'t | work || at home.'],
+      ['그는 공부를 열심히 하지만, 매일 하지는 않아요.', 'He | studies | hard, / but | he | doesn\'t | study || every day.'],
+    ],
+  },
+  {
+    id: 'w3', name: '3주차', sub: 'be동사 · It\'s tough / I\'m lucky',
+    words: [
+      ['I\'m lucky.', '저는 운이 좋아요.', 'b'],
+      ['I\'m tired.', '저는 피곤해요.', 'b'],
+      ['It\'s tough.', '(그건) 힘들어요.', 'b'],
+      ['It\'s amazing.', '(그건) 놀라워요.', 'b'],
+      ['She\'s healthy.', '그녀는 건강해요.', 'b'],
+      ['She\'s in good shape.', '그녀는 몸이 좋아요.', 'b'],
+      ['almost 12 hours a day', '하루에 거의 12시간', 'e'],
+      ['junk food', '불량식품', 'e'],
+      ['eat', '먹다', 'e'],
+      ['any', '(부정문에서) 전혀, 하나도', 'e'],
+      ['tough', '힘든, 빡센', 'e'],
+      ['lucky', '운이 좋은', 'e'],
+      ['tired', '피곤한', 'e'],
+      ['healthy', '건강한', 'e'],
+      ['very', '아주, 매우', 'e'],
+      ['amazing', '놀라운, 대단한', 'e'],
+    ],
+    blanks: [
+      ['저는 운이 좋아요.', 'I ___ lucky.', 'am', ['is']],
+      ['그녀는 건강해요.', 'She ___ healthy.', 'is', ['am']],
+      ['(그건) 힘들어요.', 'It ___ tough.', 'is', ['am']],
+      ['그는 피곤해요.', 'He ___ tired.', 'is', ['am']],
+      ['저는 하루에 거의 12시간 일해요. 힘들어요.', 'I work almost 12 hours a day. ___ tough.', 'It\'s', ['I\'m', 'She\'s']],
+      ['저는 주말에는 일하지 않아요. 저는 운이 좋아요.', 'I don\'t work on weekends. ___ lucky.', 'I\'m', ['It\'s', 'She\'s']],
+      ['그녀는 매일 운동해요. 몸이 좋아요.', 'She exercises every day. ___ in good shape.', 'She\'s', ['It\'s', 'I\'m']],
+      ['그녀는 불량식품을 전혀 안 먹어요. 놀라워요.', 'She doesn\'t eat any junk food. ___ amazing.', 'It\'s', ['I\'m', 'He\'s']],
+      ['저는 매일 열심히 일해요. 피곤해요.', 'I work hard every day. ___ tired.', 'I\'m', ['It\'s', 'She\'s']],
+      ['그는 매일 운동해요. 그는 몸이 좋아요.', 'He works out every day. ___ in good shape.', 'He\'s', ['It\'s', 'I\'m']],
+      ['그녀는 불량식품을 전혀 안 먹어요.', 'She doesn\'t eat ___ junk food.', 'any', ['very', 'but']],
+      ['그녀는 아주 건강해요.', 'She\'s ___ healthy.', 'very', ['any', 'eat']],
+      ['그녀는 불량식품을 먹지 않아요.', 'She doesn\'t ___ junk food.', 'eat', ['eats', 'any']],
+    ],
+    sents: [
+      ['저는 하루에 거의 12시간 일해요. 힘들어요.', 'I | work || almost 12 hours a day. / It\'s | tough.'],
+      ['저는 주말에는 일하지 않아요. 저는 운이 좋아요.', 'I | don\'t | work || on weekends. / I\'m | lucky.'],
+      ['그녀는 매일 집에서 혼자서 운동해요.', 'She | exercises || at home | by herself | every day.'],
+      ['그녀는 아주 건강해요.', 'She\'s | very | healthy.'],
+      ['그녀는 몸이 좋아요.', 'She\'s | in good shape.'],
+      ['그녀는 불량식품을 먹지 않아요.', 'She | doesn\'t | eat | junk food.'],
+      ['그녀는 불량식품을 전혀 안 먹어요. 놀라워요.', 'She | doesn\'t | eat | any | junk food. / It\'s | amazing.'],
+      ['저는 매일 열심히 일해요. 피곤해요.', 'I | work || hard | every day. / I\'m | tired.'],
+      ['그녀는 매일 운동해요. 몸이 좋아요.', 'She | exercises || every day. / She\'s | in good shape.'],
+      ['저는 하루에 거의 12시간 일해요. 힘들지만, 주말에는 일하지 않아요. 운이 좋아요.', 'I | work || almost 12 hours a day. / It\'s | tough, / but | I | don\'t | work || on weekends. / I\'m | lucky.'],
+      ['저는 피곤해요.', 'I\'m | tired.'],
+      ['그는 불량식품을 먹지 않아요.', 'He | doesn\'t | eat | junk food.'],
+      ['저는 하루에 거의 10시간 공부해요.', 'I | study || almost 10 hours a day.'],
+      ['그건 놀라워요.', 'It\'s | amazing.'],
+      ['저는 주말에는 공부하지 않아요. 저는 운이 좋아요.', 'I | don\'t | study || on weekends. / I\'m | lucky.'],
+      ['그는 매일 집에서 혼자서 운동해요.', 'He | exercises || at home | by himself | every day.'],
+      ['저는 매일 열심히 일해요. 힘들어요.', 'I | work || hard | every day. / It\'s | tough.'],
+      ['저는 하루에 6시간씩 공부해요. 힘들어요.', 'I | study || six hours a day. / It\'s | tough.'],
+      ['그는 매일 운동해요. 그는 몸이 좋아요.', 'He | works out || every day. / He\'s | in good shape.'],
+      ['제인은 불량식품을 전혀 안 먹어요. 놀라워요.', 'Jane | doesn\'t | eat | any | junk food. / It\'s | amazing.'],
+    ],
+  },
+  {
+    id: 'food', name: '음식 단어', sub: '단어쓰기 학습지 12개',
+    words: [
+      ['curry', '카레', 'f'], ['water', '물', 'f'], ['juice', '주스', 'f'], ['milk', '우유', 'f'],
+      ['want', '원하다', 'f'], ['beef', '소고기', 'f'], ['snack', '간식, 과자', 'f'], ['spaghetti', '스파게티', 'f'],
+      ['some', '약간의', 'f'], ['please', '제발, 부탁할 때', 'f'], ['hamburger', '햄버거', 'f'], ['chicken', '치킨, 닭고기', 'f'],
+    ],
+    blanks: [],
+    sents: [],
+  },
+];
+
+const MODES = [
+  { id: 'mean',  ico: '가', title: '뜻 고르기',   desc: '영어를 보고 알맞은 뜻 고르기', src: 'words' },
+  { id: 'pick',  ico: 'A',  title: '영어 고르기', desc: '뜻을 보고 알맞은 영어 고르기', src: 'words' },
+  { id: 'spell', ico: '✎',  title: '단어 쓰기',   desc: '뜻을 보고 영어로 쓰기', src: 'words' },
+  { id: 'blank', ico: '＿', title: '빈칸 채우기', desc: '빈칸에 알맞은 말 고르기', src: 'blanks' },
+  { id: 'order', ico: '⇄',  title: '순서 맞추기', desc: '덩어리를 눌러 문장 만들기', src: 'sents' },
+  { id: 'write', ico: '✍',  title: '문장 쓰기',   desc: '한국어를 보고 영어 문장 쓰기', src: 'sents' },
+];
+const ROUND = 10;
+
+/* ───────── 채점 도구 ───────── */
+const shuffle = a => {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// 대소문자·마침표·쉼표는 봐주고, 줄임말과 exercise = work out 은 같은 것으로 본다
+function norm(s) {
+  return String(s).toLowerCase()
+    .replace(/[‘’ʼ`´]/g, "'")
+    .replace(/[^a-z0-9' ]+/g, ' ')
+    .replace(/\bdon't\b/g, 'do not').replace(/\bdoesn't\b/g, 'does not')
+    .replace(/\bi'm\b/g, 'i am').replace(/\b(it|he|she)'s\b/g, '$1 is')
+    .replace(/\bworks out\b/g, 'exercises').replace(/\bwork out\b/g, 'exercise')
+    .replace(/\beveryday\b/g, 'every day')
+    .replace(/\b6\b/g, 'six').replace(/\b10\b/g, 'ten').replace(/\b12\b/g, 'twelve')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function perms(a) {
+  if (a.length <= 1) return [a];
+  const out = [];
+  a.forEach((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).forEach(p => out.push([x].concat(p))));
+  return out;
+}
+
+function parseSent(spec) {
+  const text = spec.replace(/ \|\| | \| | \/ /g, ' ');
+  const clauses = spec.split(' / ').map(c => {
+    const [head, tail] = c.split(' || ');
+    return { head: head.split(' | '), tail: tail ? tail.split(' | ') : [] };
+  });
+  let accepted = [''];
+  clauses.forEach(c => {
+    const forms = perms(c.tail).map(p => c.head.concat(p).join(' '));
+    accepted = accepted.flatMap(a => forms.map(f => a + ' ' + f));
+  });
+  const chips = clauses.flatMap(c => c.head.concat(c.tail)).map(t => t.replace(/[.,]+$/, ''));
+  return { text, chips, accepted: new Set(accepted.map(norm)) };
+}
+
+// 힌트: I s___ e___ d___.
+function hintOf(text, keepFirst) {
+  let first = keepFirst;
+  return text.split(' ').map(w => {
+    const m = w.match(/^([A-Za-z'’]+)([.,]*)$/);
+    if (!m) return w;
+    const keep = first || m[1].length < 2;
+    first = keepFirst && /\.$/.test(w);
+    return keep ? w : m[1][0] + '___' + m[2];
+  }).join(' ');
+}
+
+/* ───────── 문제 만들기 ───────── */
+const ALL_WORDS = SETS.flatMap(s => s.words);
+
+function choicesFor(item, show) {         // show: 0=영어 보기, 1=뜻 보기
+  const seen = new Set([item[0], item[1]]);
+  const out = [];
+  const take = pool => {
+    for (const w of shuffle(pool)) {
+      if (out.length === 3) break;
+      if (seen.has(w[0]) || seen.has(w[1])) continue;
+      seen.add(w[0]); seen.add(w[1]);
+      out.push(w[show]);
+    }
+  };
+  take(ALL_WORDS.filter(w => w[2] === item[2]));
+  take(ALL_WORDS);
+  return shuffle(out.concat(item[show]));
+}
+
+function buildPool(modeId, setIds) {
+  const sets = SETS.filter(s => setIds.includes(s.id));
+  const words = sets.flatMap(s => s.words);
+  if (modeId === 'mean') return words.map(w => ({
+    type: 'choice', label: '알맞은 뜻을 골라요', prompt: w[0], lang: 'en',
+    options: choicesFor(w, 1), answer: w[1], say: w[0], review: [w[1], w[0]], listen: true,
+  }));
+  if (modeId === 'pick') return words.map(w => ({
+    type: 'choice', label: '알맞은 영어를 골라요', prompt: w[1], lang: 'ko',
+    options: choicesFor(w, 0), answer: w[0], say: w[0], review: [w[1], w[0]],
+  }));
+  if (modeId === 'spell') {
+    const byKo = {};
+    words.forEach(w => (byKo[w[1]] = byKo[w[1]] || []).push(w));
+    return Object.values(byKo).map(g => ({
+      type: 'type', label: '영어로 써요', prompt: g[0][1],
+      accepted: new Set(g.map(w => norm(w[0]))), answer: g.map(w => w[0]).join(' / '),
+      hint: hintOf(g[0][0], g[0][2] === 'b'), say: g[0][0], review: [g[0][1], g.map(w => w[0]).join(' / ')],
+    }));
+  }
+  if (modeId === 'blank') return sets.flatMap(s => s.blanks).map(b => ({
+    type: 'choice', label: '빈칸에 알맞은 말을 골라요', prompt: b[1], lang: 'en', sub: b[0], blank: true,
+    options: shuffle(b[3].concat(b[2])), answer: b[2],
+    say: b[1].replace('___', b[2]), review: [b[0], b[1].replace('___', b[2])],
+  }));
+  const sents = sets.flatMap(s => s.sents).map(([ko, spec]) => ({ ko, ...parseSent(spec) }));
+  if (modeId === 'order') return sents.filter(s => s.chips.length >= 3).map(s => ({
+    type: 'order', label: '순서대로 눌러 문장을 만들어요', prompt: s.ko,
+    chips: s.chips, accepted: s.accepted, answer: s.text, say: s.text, review: [s.ko, s.text],
+  }));
+  return sents.map(s => ({
+    type: 'type', label: '영어 문장으로 써요', prompt: s.ko,
+    accepted: s.accepted, answer: s.text, hint: hintOf(s.text, true), say: s.text, review: [s.ko, s.text],
+  }));
+}
+
+/* ───────── 화면 ───────── */
+if (typeof document !== 'undefined') (function () {
+  const app = document.getElementById('app');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('eq:' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('eq:' + k, JSON.stringify(v)); } catch (e) {} },
+  };
+
+  let picked = store.get('sets', ['w1', 'w2', 'w3']).filter(id => SETS.some(s => s.id === id));
+  let sound = store.get('sound', true);
+  let quiz = null;
+
+  function speak(text) {
+    if (!sound || !('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = 0.85;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  const bestKey = id => 'best:' + id + ':' + picked.slice().sort().join('+');
+
+  function home() {
+    quiz = null;
+    const sets = SETS.map(s => `
+      <button class="set" data-set="${s.id}" aria-pressed="${picked.includes(s.id)}">
+        <span class="tick">✓</span>
+        <span><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></span>
+      </button>`).join('');
+    const modes = MODES.map(m => {
+      const n = buildPool(m.id, picked).length;
+      const best = store.get(bestKey(m.id), null);
+      return `
+      <button class="mode box" data-mode="${m.id}" ${n ? '' : 'disabled'}>
+        <span class="ico">${m.ico}</span>
+        <span><b>${m.title}</b><small>${n ? m.desc : '고른 범위에는 이 문제가 없어요'}</small></span>
+        <span class="best">${best ? '최고 ' + best[0] + '/' + best[1] : ''}</span>
+      </button>`;
+    }).join('');
+    app.innerHTML = `
+      <h1>영어 문장 퀴즈</h1>
+      <p class="lead">학습지에서 배운 단어와 문장을 풀어 봐요.</p>
+      <h2>1. 범위를 골라요</h2>
+      <div class="sets">${sets}</div>
+      <h2>2. 퀴즈를 골라요 <span style="font-weight:400">· 한 번에 ${ROUND}문제</span></h2>
+      <div class="modes">${modes}</div>
+      <div class="foot">
+        <button class="linkbtn" id="snd">${sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'}</button>
+        <button class="linkbtn" id="reset">기록 지우기</button>
+      </div>`;
+    app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
+      const id = b.dataset.set;
+      picked = picked.includes(id) ? picked.filter(x => x !== id) : picked.concat(id);
+      store.set('sets', picked);
+      home();
+    });
+    app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
+    document.getElementById('snd').onclick = () => { sound = !sound; store.set('sound', sound); home(); };
+    document.getElementById('reset').onclick = () => {
+      if (!confirm('최고 기록을 모두 지울까요?')) return;
+      try { Object.keys(localStorage).filter(k => k.startsWith('eq:best:')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      home();
+    };
+    window.scrollTo(0, 0);
+  }
+
+  function start(modeId, questions) {
+    const qs = questions || shuffle(buildPool(modeId, picked)).slice(0, ROUND);
+    quiz = { mode: modeId, qs, i: 0, right: 0, missed: [], retry: !!questions };
+    question();
+  }
+
+  function promptHtml(q, filled) {
+    if (!q.blank) return esc(q.prompt);
+    return esc(q.prompt).replace('___', `<span class="gap">${filled ? esc(q.answer) : '&nbsp;'}</span>`);
+  }
+
+  function question() {
+    const q = quiz.qs[quiz.i];
+    let body = '';
+    if (q.type === 'choice') {
+      body = `<div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    } else if (q.type === 'type') {
+      body = `
+        <input class="field" id="field" type="text" inputmode="text" placeholder="여기에 영어로 써요"
+          autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="영어로 쓰기">
+        <div class="hint" id="hint"></div>
+        <div class="actions" id="actions">
+          <button class="btn" id="check">확인</button>
+          <button class="btn ghost" id="showhint">힌트 보기</button>
+        </div>`;
+    } else {
+      body = `
+        <div class="tray" id="answer" aria-label="내가 만든 문장"></div>
+        <div class="tray pool" id="pool"></div>
+        <div class="actions" id="actions"><button class="btn" id="check" disabled>확인</button></div>`;
+    }
+    app.innerHTML = `
+      <div class="top">
+        <button class="x" id="quit" aria-label="그만하기">✕</button>
+        <div class="bar"><i style="width:${(quiz.i / quiz.qs.length) * 100}%"></i></div>
+        <div class="count">${quiz.i + 1} / ${quiz.qs.length}</div>
+      </div>
+      <div class="q box">
+        <div class="label">${q.label}</div>
+        <div class="prompt ${q.lang === 'en' ? '' : 'ko'}" id="prompt">${promptHtml(q, false)}</div>
+        ${q.sub ? `<div class="sub">${esc(q.sub)}</div>` : ''}
+        ${q.listen ? '<button class="say" id="say">🔊 듣기</button>' : ''}
+      </div>
+      ${body}
+      <div id="fb"></div>`;
+    document.getElementById('quit').onclick = () => { if (confirm('퀴즈를 그만할까요?')) home(); };
+    if (q.listen) { document.getElementById('say').onclick = () => speak(q.say); }
+
+    if (q.type === 'choice') {
+      const btns = [...app.querySelectorAll('.opt')];
+      btns.forEach(b => b.onclick = () => {
+        const mine = q.options[+b.dataset.i];
+        const ok = mine === q.answer;
+        btns.forEach(x => {
+          x.disabled = true;
+          const v = q.options[+x.dataset.i];
+          if (v === q.answer) x.classList.add('right');
+          else if (x === b) x.classList.add('wrong');
+          else x.classList.add('dim');
+        });
+        if (q.blank) document.getElementById('prompt').innerHTML = promptHtml(q, true);
+        done(ok, null);
+      });
+    } else if (q.type === 'type') {
+      const field = document.getElementById('field');
+      const check = () => {
+        if (!field.value.trim()) { field.focus(); return; }
+        field.disabled = true;
+        document.getElementById('actions').remove();
+        done(q.accepted.has(norm(field.value)), field.value.trim());
+      };
+      document.getElementById('check').onclick = check;
+      document.getElementById('showhint').onclick = () => { document.getElementById('hint').textContent = '힌트: ' + q.hint; field.focus(); };
+      field.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); check(); } };
+      field.focus();
+    } else {
+      let order = shuffle(q.chips.map((_, i) => i));
+      for (let t = 0; t < 5 && order.every((v, i) => v === i); t++) order = shuffle(order);
+      const chosen = [];
+      const pool = document.getElementById('pool');
+      const answer = document.getElementById('answer');
+      const check = document.getElementById('check');
+      const draw = () => {
+        pool.innerHTML = order.map(i => `<button class="chip ${chosen.includes(i) ? 'used' : ''}" data-i="${i}">${esc(q.chips[i])}</button>`).join('');
+        answer.innerHTML = chosen.map(i => `<button class="chip" data-i="${i}">${esc(q.chips[i])}</button>`).join('');
+        check.disabled = chosen.length !== q.chips.length;
+        pool.querySelectorAll('.chip').forEach(c => c.onclick = () => { chosen.push(+c.dataset.i); draw(); });
+        answer.querySelectorAll('.chip').forEach(c => c.onclick = () => { chosen.splice(chosen.indexOf(+c.dataset.i), 1); draw(); });
+      };
+      draw();
+      check.onclick = () => {
+        const mine = chosen.map(i => q.chips[i]).join(' ');
+        app.querySelectorAll('.chip').forEach(c => c.disabled = true);
+        document.getElementById('actions').remove();
+        pool.remove();
+        done(q.accepted.has(norm(mine)), mine);
+      };
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function done(ok, mine) {
+    const q = quiz.qs[quiz.i];
+    if (ok) quiz.right++; else quiz.missed.push(q);
+    const last = quiz.i === quiz.qs.length - 1;
+    const showAns = !ok || q.type !== 'choice';
+    document.getElementById('fb').innerHTML = `
+      <div class="fb ${ok ? 'ok' : 'no'}" role="status">
+        <b>${ok ? '정답이에요! 🎉' : '아쉬워요. 정답은'}</b>
+        ${showAns ? `<div class="ans">${esc(q.answer)}</div>` : ''}
+        ${!ok && mine ? `<div class="mine">내가 쓴 답: ${esc(mine)}</div>` : ''}
+      </div>
+      <div class="actions">
+        <button class="btn" id="next">${last ? '결과 보기' : '다음 문제'}</button>
+        <button class="btn ghost" id="again">🔊 다시 듣기</button>
+      </div>`;
+    document.getElementById('again').onclick = () => speak(q.say);
+    const next = document.getElementById('next');
+    next.onclick = () => { quiz.i++; if (quiz.i < quiz.qs.length) question(); else result(); };
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    speak(q.say);
+  }
+
+  function result() {
+    const n = quiz.qs.length, r = quiz.right, pct = r / n;
+    if (!quiz.retry) {
+      const best = store.get(bestKey(quiz.mode), null);
+      if (!best || r / n > best[0] / best[1]) store.set(bestKey(quiz.mode), [r, n]);
+    }
+    const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct > 0 ? 1 : 0;
+    const msg = pct === 1 ? '완벽해요! 전부 맞혔어요.' : pct >= 0.8 ? '아주 잘했어요!' : pct >= 0.5 ? '좋아요! 틀린 것만 다시 해 봐요.' : '괜찮아요. 한 번 더 해 봐요!';
+    const missed = quiz.missed, mode = quiz.mode;
+    app.innerHTML = `
+      <div class="res box">
+        <div class="stars" aria-label="별 ${stars}개">${[0, 1, 2].map(i => `<span class="${i < stars ? '' : 'off'}">★</span>`).join('')}</div>
+        <div class="score">${r} / ${n}</div>
+        <p>${msg}</p>
+      </div>
+      ${missed.length ? `<h2>틀린 문제 다시 보기</h2>
+        <ul class="review">${missed.map(q => `<li><div class="k">${esc(q.review[0])}</div><div class="e">${esc(q.review[1])}</div></li>`).join('')}</ul>` : ''}
+      <div class="actions" style="margin-top:22px">
+        ${missed.length ? '<button class="btn" id="redo">틀린 문제만 다시 풀기</button>' : ''}
+        <button class="btn ${missed.length ? 'ghost' : ''}" id="more">새 문제로 한 번 더</button>
+        <button class="btn ghost" id="gohome">처음으로</button>
+      </div>`;
+    if (missed.length) document.getElementById('redo').onclick = () => start(mode, shuffle(missed));
+    document.getElementById('more').onclick = () => start(mode);
+    document.getElementById('gohome').onclick = home;
+    window.scrollTo(0, 0);
+  }
+
+  home();
+})();
+</script>
+</body>
+</html>
