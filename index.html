@@ -161,8 +161,8 @@
 <main id="app"></main>
 
 <script>
-/* ───────── 학습 내용 (1~3주차 학습지) ─────────
-   words : [영어, 뜻, 종류]  종류 b=본 문장, e=표현, f=음식 단어
+/* ───────── 학습 내용 (1~4주차 학습지) ─────────
+   words : [영어, 뜻, 종류]  종류 b=본 문장, e=표현, p=과거형, f=음식 단어
    blanks: [뜻, 빈칸 문장, 정답, 보기들]
    sents : [뜻, 문장]  " | " 로 덩어리를 나누고, " || " 뒤의 덩어리는 순서가 바뀌어도 정답,
            " / " 는 문장(절)을 나눔
@@ -335,6 +335,81 @@ const SETS = [
     ],
   },
   {
+    id: 'w4', name: '4주차', sub: '현재 · 과거 · 미래 (drove / going to)',
+    words: [
+      ['I drive to work.', '저는 운전해서 출근해요.', 'b'],
+      ['I drove to work.', '저는 운전해서 출근했어요.', 'b'],
+      ['I\'m going to drive to work.', '저는 운전해서 출근할 거예요.', 'b'],
+      ['She leaves early.', '그녀는 일찍 출발해요.', 'b'],
+      ['She left early.', '그녀는 일찍 출발했어요.', 'b'],
+      ['She\'s going to leave early.', '그녀는 일찍 출발할 거예요.', 'b'],
+      ['I didn\'t go anywhere.', '저는 아무 데도 안 갔어요.', 'b'],
+      ['I\'m not going to say anything.', '저는 아무 말도 안 할 거예요.', 'b'],
+      ['drive to work', '운전해서(자가용으로) 출근하다', 'e'],
+      ['take the subway to work', '지하철로 출근하다', 'e'],
+      ['two or three times a week', '일주일에 두세 번', 'e'],
+      ['leave', '출발하다, 떠나다', 'e'],
+      ['early', '일찍', 'e'],
+      ['this morning', '오늘 아침에', 'e'],
+      ['tomorrow', '내일', 'e'],
+      ['this summer', '올여름에', 'e'],
+      ['anywhere', '(부정문에서) 아무 데도', 'e'],
+      ['anything', '(부정문에서) 아무것도, 아무 말도', 'e'],
+      ['believe', '믿다', 'e'],
+      ['anyway', '어차피', 'e'],
+      ['drove', '운전했다 (drive의 과거형)', 'p'],
+      ['left', '출발했다, 떠났다 (leave의 과거형)', 'p'],
+      ['went', '갔다 (go의 과거형)', 'p'],
+      ['said', '말했다 (say의 과거형)', 'p'],
+      ['took', '탔다 (take의 과거형)', 'p'],
+      ['worked', '일했다 (work의 과거형)', 'p'],
+      ['believed', '믿었다 (believe의 과거형)', 'p'],
+    ],
+    blanks: [
+      ['저는 오늘 아침에 운전해서 출근했어요.', 'I ___ to work this morning.', 'drove', ['drive', 'drived']],
+      ['그녀는 일찍 출발했어요.', 'She ___ early.', 'left', ['leaves', 'leaved']],
+      ['저는 지하철로 출근했어요.', 'I ___ the subway to work.', 'took', ['take', 'taked']],
+      ['그는 사무실에 갔어요.', 'He ___ to the office.', 'went', ['go', 'goed']],
+      ['저는 아무 데도 안 갔어요.', 'I didn\'t ___ anywhere.', 'go', ['went', 'goes']],
+      ['그녀는 저에게 아무 말도 안 했어요.', 'She didn\'t ___ anything to me.', 'say', ['said', 'says']],
+      ['저는 오늘 아침에 일찍 출발하지 않았어요.', 'I ___ leave early this morning.', 'didn\'t', ['don\'t', 'doesn\'t']],
+      ['저는 매일 지하철로 출근하지는 않아요.', 'I ___ take the subway to work every day.', 'don\'t', ['didn\'t', 'doesn\'t']],
+      ['그녀는 매일 일찍 출발해요.', 'She ___ early every day.', 'leaves', ['leave', 'left']],
+      ['저는 내일 운전해서 출근할 거예요.', 'I\'m ___ drive to work tomorrow.', 'going to', ['go to', 'going']],
+      ['그녀는 내일 일찍 출발할 거예요.', 'She\'s going to ___ early tomorrow.', 'leave', ['leaves', 'left']],
+      ['그녀는 내일 일찍 출발하지 않을 거예요.', 'She\'s ___ going to leave early tomorrow.', 'not', ['don\'t', 'didn\'t']],
+      ['저는 올여름에 아무 데도 안 갔어요.', 'I didn\'t go ___ this summer.', 'anywhere', ['anything', 'anyway']],
+      ['저는 아무 말도 안 할 거예요.', 'I\'m not going to say ___.', 'anything', ['anywhere', 'anyway']],
+      ['어차피 그녀는 제 말을 안 믿을 거예요.', 'She\'s not going to believe me ___.', 'anyway', ['anywhere', 'anything']],
+    ],
+    sents: [
+      ['저는 일주일에 두세 번 운전해서 출근해요.', 'I | drive to work || two or three times a week.'],
+      ['저는 오늘 아침에 운전해서 출근했어요.', 'I | drove to work || this morning.'],
+      ['저는 내일 운전해서 출근할 거예요.', 'I\'m | going to | drive to work || tomorrow.'],
+      ['그녀는 매일 일찍 출발해요.', 'She | leaves | early || every day.'],
+      ['저는 오늘 아침에 일찍 출발하지 않았어요.', 'I | didn\'t | leave | early || this morning.'],
+      ['그녀는 내일 일찍 출발하지 않을 거예요.', 'She\'s | not | going to | leave | early || tomorrow.'],
+      ['저는 매일 지하철로 출근하지는 않아요.', 'I | don\'t | take the subway to work || every day.'],
+      ['저는 올여름에 아무 데도 안 갔어요.', 'I | didn\'t | go | anywhere || this summer.'],
+      ['그녀는 저에게 아무 말도 안 했어요.', 'She | didn\'t | say | anything | to me.'],
+      ['저는 그녀에게 아무 말도 안 할 거예요. 어차피 그녀는 제 말을 안 믿을 거예요.', 'I\'m | not | going to | say | anything | to her. / She\'s | not | going to | believe | me | anyway.'],
+      ['저는 운전해서 출근해요.', 'I | drive to work.'],
+      ['저는 오늘 아침에 일찍 출발했어요.', 'I | left | early || this morning.'],
+      ['그녀는 내일 운전해서 출근할 거예요.', 'She\'s | going to | drive to work || tomorrow.'],
+      ['저는 아무 데도 안 갔어요.', 'I | didn\'t | go | anywhere.'],
+      ['그는 매일 일찍 출발하지는 않아요.', 'He | doesn\'t | leave | early || every day.'],
+      ['저는 일주일에 두세 번 지하철로 출근해요.', 'I | take the subway to work || two or three times a week.'],
+      ['그녀는 오늘 아침에 일찍 출발하지 않았어요.', 'She | didn\'t | leave | early || this morning.'],
+      ['저는 내일 일찍 출발하지 않을 거예요.', 'I\'m | not | going to | leave | early || tomorrow.'],
+      ['그는 저에게 아무 말도 안 했어요.', 'He | didn\'t | say | anything | to me.'],
+      ['저는 오늘 아침에 운전해서 출근했어요. 피곤해요.', 'I | drove to work || this morning. / I\'m | tired.'],
+      ['저는 지하철로 출근했어요.', 'I | took the subway to work.'],
+      ['그는 내일 사무실에 갈 거예요.', 'He\'s | going to | go | to the office || tomorrow.'],
+      ['저는 오늘 아침에 운전해서 출근하지 않았어요.', 'I | didn\'t | drive to work || this morning.'],
+      ['그는 사무실에 가지 않았어요.', 'He | didn\'t | go | to the office.'],
+    ],
+  },
+  {
     id: 'food', name: '음식 단어', sub: '단어쓰기 학습지 12개',
     words: [
       ['curry', '카레', 'f'], ['water', '물', 'f'], ['juice', '주스', 'f'], ['milk', '우유', 'f'],
@@ -371,7 +446,7 @@ function norm(s) {
   return String(s).toLowerCase()
     .replace(/[‘’ʼ`´]/g, "'")
     .replace(/[^a-z0-9' ]+/g, ' ')
-    .replace(/\bdon't\b/g, 'do not').replace(/\bdoesn't\b/g, 'does not')
+    .replace(/\bdon't\b/g, 'do not').replace(/\bdoesn't\b/g, 'does not').replace(/\bdidn't\b/g, 'did not').replace(/\bisn't\b/g, 'is not')
     .replace(/\bi'm\b/g, 'i am').replace(/\b(it|he|she)'s\b/g, '$1 is')
     .replace(/\bworks out\b/g, 'exercises').replace(/\bwork out\b/g, 'exercise')
     .replace(/\beveryday\b/g, 'every day')
@@ -477,7 +552,7 @@ if (typeof document !== 'undefined') (function () {
     set(k, v) { try { localStorage.setItem('eq:' + k, JSON.stringify(v)); } catch (e) {} },
   };
 
-  let picked = store.get('sets', ['w1', 'w2', 'w3']).filter(id => SETS.some(s => s.id === id));
+  let picked = store.get('sets', ['w1', 'w2', 'w3', 'w4']).filter(id => SETS.some(s => s.id === id));
   let sound = store.get('sound', true);
   let quiz = null;
 
