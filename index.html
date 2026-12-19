@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>영어 문장 퀴즈</title>
+<title>영어 공부</title>
 <style>
   :root {
     color-scheme: light;
@@ -87,6 +87,17 @@
   .foot { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
   .linkbtn { background: none; border: 0; padding: 6px 2px; color: var(--muted); text-decoration: underline; font-size: 14px; }
 
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 0 14px; padding: 4px; background: var(--soft); border-radius: 14px; }
+  .tabs button { padding: 10px 6px; border: 2px solid transparent; border-radius: 11px; background: none; font-weight: 700; color: var(--muted); }
+  .tabs button[aria-selected="true"] { background: var(--card); border-color: var(--line); color: var(--ink); }
+  .mode .ico.sm { font-size: 14px; }
+
+  /* 카드 */
+  .flip { width: 100%; min-height: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .flip .back { margin-top: 18px; font-size: 24px; font-weight: 700; color: var(--accent); }
+  .flip .back.closed { font-size: 15px; font-weight: 400; color: var(--muted); }
+  .pair { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+
   /* 퀴즈 */
   .top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   .x { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 2px solid var(--soft); background: var(--card); font-size: 18px; line-height: 1; }
@@ -162,7 +173,7 @@
 
 <script>
 /* ───────── 학습 내용 (1~4주차 학습지) ─────────
-   words : [영어, 뜻, 종류]  종류 b=본 문장, e=표현, p=과거형, f=음식 단어
+   words : [영어, 뜻, 종류]  종류 b=본 문장, e=표현, p=과거형, f=음식 단어, s=학교 단어시험
    blanks: [뜻, 빈칸 문장, 정답, 보기들]
    sents : [뜻, 문장]  " | " 로 덩어리를 나누고, " || " 뒤의 덩어리는 순서가 바뀌어도 정답,
            " / " 는 문장(절)을 나눔
@@ -419,17 +430,30 @@ const SETS = [
     blanks: [],
     sents: [],
   },
+  /* ── 학교 단어시험: 새 시험이 생기면 아래에 s2, s3 … 으로 이어서 추가 ── */
+  {
+    id: 's1', school: true, name: '단어시험 1회',
+    words: [
+      ['hundred', '100', 's'], ['thousand', '1000', 's'], ['hairpin', '머리핀', 's'], ['take', '사다', 's'],
+      ['jump rope', '줄넘기', 's'], ['soccer ball', '축구공', 's'], ['toy car', '장난감 차', 's'],
+      ['pencil case', '필통', 's'], ['glue stick', '풀', 's'], ['ruler', '자', 's'], ['bat', '야구 방망이', 's'],
+    ],
+    blanks: [],
+    sents: [],
+  },
 ];
 
-const MODES = [
-  { id: 'mean',  ico: '가', title: '뜻 고르기',   desc: '영어를 보고 알맞은 뜻 고르기', src: 'words' },
-  { id: 'pick',  ico: 'A',  title: '영어 고르기', desc: '뜻을 보고 알맞은 영어 고르기', src: 'words' },
-  { id: 'spell', ico: '✎',  title: '단어 쓰기',   desc: '뜻을 보고 영어로 쓰기', src: 'words' },
-  { id: 'blank', ico: '＿', title: '빈칸 채우기', desc: '빈칸에 알맞은 말 고르기', src: 'blanks' },
-  { id: 'order', ico: '⇄',  title: '순서 맞추기', desc: '덩어리를 눌러 문장 만들기', src: 'sents' },
-  { id: 'write', ico: '✍',  title: '문장 쓰기',   desc: '한국어를 보고 영어 문장 쓰기', src: 'sents' },
+const MODES = [   // tabs: w=주차별 문장, s=학교 단어시험
+  { id: 'card',  tabs: 's',  ico: '▤',  title: '카드로 외우기', desc: '영어를 보고 뜻을 떠올린 뒤 뒤집어 확인' },
+  { id: 'mean',  tabs: 'ws', ico: '가', title: '뜻 고르기',   desc: '영어를 보고 알맞은 뜻 고르기' },
+  { id: 'pick',  tabs: 'ws', ico: 'A',  title: '영어 고르기', desc: '뜻을 보고 알맞은 영어 고르기' },
+  { id: 'spell', tabs: 'ws', ico: '✎',  title: '단어 쓰기',   desc: '뜻을 보고 영어로 쓰기 (힌트 있음)' },
+  { id: 'exam',  tabs: 's',  ico: '100', title: '모의시험',   desc: '고른 단어 전부, 힌트 없이 쓰기' },
+  { id: 'blank', tabs: 'w',  ico: '＿', title: '빈칸 채우기', desc: '빈칸에 알맞은 말 고르기' },
+  { id: 'order', tabs: 'w',  ico: '⇄',  title: '순서 맞추기', desc: '덩어리를 눌러 문장 만들기' },
+  { id: 'write', tabs: 'w',  ico: '✍',  title: '문장 쓰기',   desc: '한국어를 보고 영어 문장 쓰기' },
 ];
-const ROUND = 10;
+const ROUND = 10, SCHOOL_ROUND = 20;
 
 /* ───────── 채점 도구 ───────── */
 const shuffle = a => {
@@ -510,6 +534,7 @@ function choicesFor(item, show) {         // show: 0=영어 보기, 1=뜻 보기
 function buildPool(modeId, setIds) {
   const sets = SETS.filter(s => setIds.includes(s.id));
   const words = sets.flatMap(s => s.words);
+  if (modeId === 'card') return words;
   if (modeId === 'mean') return words.map(w => ({
     type: 'choice', label: '알맞은 뜻을 골라요', prompt: w[0], lang: 'en',
     options: choicesFor(w, 1), answer: w[1], say: w[0], review: [w[1], w[0]], listen: true,
@@ -518,13 +543,13 @@ function buildPool(modeId, setIds) {
     type: 'choice', label: '알맞은 영어를 골라요', prompt: w[1], lang: 'ko',
     options: choicesFor(w, 0), answer: w[0], say: w[0], review: [w[1], w[0]],
   }));
-  if (modeId === 'spell') {
+  if (modeId === 'spell' || modeId === 'exam') {
     const byKo = {};
     words.forEach(w => (byKo[w[1]] = byKo[w[1]] || []).push(w));
     return Object.values(byKo).map(g => ({
       type: 'type', label: '영어로 써요', prompt: g[0][1],
       accepted: new Set(g.map(w => norm(w[0]))), answer: g.map(w => w[0]).join(' / '),
-      hint: hintOf(g[0][0], g[0][2] === 'b'), say: g[0][0], review: [g[0][1], g.map(w => w[0]).join(' / ')],
+      hint: modeId === 'exam' ? '' : hintOf(g[0][0], g[0][2] === 'b'), say: g[0][0], review: [g[0][1], g.map(w => w[0]).join(' / ')],
     }));
   }
   if (modeId === 'blank') return sets.flatMap(s => s.blanks).map(b => ({
@@ -552,7 +577,17 @@ if (typeof document !== 'undefined') (function () {
     set(k, v) { try { localStorage.setItem('eq:' + k, JSON.stringify(v)); } catch (e) {} },
   };
 
-  let picked = store.get('sets', ['w1', 'w2', 'w3', 'w4']).filter(id => SETS.some(s => s.id === id));
+  const WEEK = SETS.filter(s => !s.school), SCHOOL = SETS.filter(s => s.school).reverse();   // 학교 시험은 최신순
+  const sel = {
+    week: store.get('sets', ['w1', 'w2', 'w3', 'w4']).filter(id => WEEK.some(s => s.id === id)),
+    school: store.get('school', []).filter(id => SCHOOL.some(s => s.id === id)),
+  };
+  if (SCHOOL.length && store.get('schoolSeen', '') !== SCHOOL[0].id) {   // 새 시험이 추가되면 그 시험을 기본으로 고름
+    sel.school = [SCHOOL[0].id];
+    store.set('school', sel.school); store.set('schoolSeen', SCHOOL[0].id);
+  }
+  let tab = store.get('tab', 'week') === 'school' ? 'school' : 'week';
+  let picked = sel[tab];
   let sound = store.get('sound', true);
   let quiz = null;
 
@@ -570,36 +605,46 @@ if (typeof document !== 'undefined') (function () {
 
   function home() {
     quiz = null;
-    const sets = SETS.map(s => `
+    const school = tab === 'school';
+    const sets = (school ? SCHOOL : WEEK).map(s => `
       <button class="set" data-set="${s.id}" aria-pressed="${picked.includes(s.id)}">
         <span class="tick">✓</span>
-        <span><b>${esc(s.name)}</b><small>${esc(s.sub)}</small></span>
+        <span><b>${esc(s.name)}</b><small>${esc(school ? s.words.length + '개 · ' + s.words.slice(0, 3).map(w => w[0]).join(', ') + ' …' : s.sub)}</small></span>
       </button>`).join('');
-    const modes = MODES.map(m => {
+    const modes = MODES.filter(m => m.tabs.includes(school ? 's' : 'w')).map(m => {
       const n = buildPool(m.id, picked).length;
-      const best = store.get(bestKey(m.id), null);
+      const best = m.id === 'card' ? null : store.get(bestKey(m.id), null);
       return `
       <button class="mode box" data-mode="${m.id}" ${n ? '' : 'disabled'}>
-        <span class="ico">${m.ico}</span>
-        <span><b>${m.title}</b><small>${n ? m.desc : '고른 범위에는 이 문제가 없어요'}</small></span>
+        <span class="ico ${m.ico.length > 2 ? 'sm' : ''}">${m.ico}</span>
+        <span><b>${m.title}</b><small>${n ? m.desc : school ? '먼저 시험을 골라 주세요' : '고른 범위에는 이 문제가 없어요'}</small></span>
         <span class="best">${best ? '최고 ' + best[0] + '/' + best[1] : ''}</span>
       </button>`;
     }).join('');
+    const nWords = buildPool('card', picked).length;
     app.innerHTML = `
-      <h1>영어 문장 퀴즈</h1>
-      <p class="lead">학습지에서 배운 단어와 문장을 풀어 봐요.</p>
-      <h2>1. 범위를 골라요</h2>
+      <h1>영어 공부</h1>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="week" aria-selected="${!school}">주차별 문장</button>
+        <button role="tab" data-tab="school" aria-selected="${school}">학교 단어시험</button>
+      </div>
+      <p class="lead">${school ? '학교 단어시험에 나오는 단어를 외우고 시험처럼 풀어 봐요.' : '학습지에서 배운 단어와 문장을 풀어 봐요.'}</p>
+      <h2>${school ? '1. 시험을 골라요 <span style="font-weight:400">· 지난 시험도 같이 고를 수 있어요</span>' : '1. 범위를 골라요'}</h2>
       <div class="sets">${sets}</div>
-      <h2>2. 퀴즈를 골라요 <span style="font-weight:400">· 한 번에 ${ROUND}문제</span></h2>
+      <h2>${school ? '2. 공부 방법을 골라요 <span style="font-weight:400">· 고른 단어 ' + nWords + '개</span>' : '2. 퀴즈를 골라요 <span style="font-weight:400">· 한 번에 ' + ROUND + '문제</span>'}</h2>
       <div class="modes">${modes}</div>
       <div class="foot">
         <button class="linkbtn" id="snd">${sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'}</button>
         <button class="linkbtn" id="reset">기록 지우기</button>
       </div>`;
+    app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+      tab = b.dataset.tab; picked = sel[tab]; store.set('tab', tab);
+      home();
+    });
     app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
       const id = b.dataset.set;
-      picked = picked.includes(id) ? picked.filter(x => x !== id) : picked.concat(id);
-      store.set('sets', picked);
+      picked = sel[tab] = picked.includes(id) ? picked.filter(x => x !== id) : picked.concat(id);
+      store.set(school ? 'school' : 'sets', picked);
       home();
     });
     app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => start(b.dataset.mode));
@@ -612,8 +657,45 @@ if (typeof document !== 'undefined') (function () {
     window.scrollTo(0, 0);
   }
 
+  // 카드로 외우기: 점수 없이 넘겨 보며 외운다
+  function cards() {
+    const words = shuffle(buildPool('card', picked));
+    let i = 0, open = false;
+    const draw = () => {
+      const w = words[i], last = i === words.length - 1;
+      app.innerHTML = `
+        <div class="top">
+          <button class="x" id="quit" aria-label="그만하기">✕</button>
+          <div class="bar"><i style="width:${((i + 1) / words.length) * 100}%"></i></div>
+          <div class="count">${i + 1} / ${words.length}</div>
+        </div>
+        <button class="q box flip" id="card" aria-label="카드 뒤집기">
+          <div class="label">뜻을 떠올려 봐요</div>
+          <div class="prompt">${esc(w[0])}</div>
+          <div class="back ${open ? '' : 'closed'}">${open ? esc(w[1]) : '눌러서 뜻 보기'}</div>
+        </button>
+        <div class="actions">
+          <button class="btn ghost" id="say">🔊 듣기</button>
+          <div class="pair">
+            <button class="btn ghost" id="prev" ${i ? '' : 'disabled'}>이전</button>
+            <button class="btn" id="next">${last ? '끝내기' : '다음'}</button>
+          </div>
+        </div>`;
+      document.getElementById('quit').onclick = home;
+      document.getElementById('card').onclick = () => { open = !open; draw(); };
+      document.getElementById('say').onclick = () => speak(w[0]);
+      document.getElementById('prev').onclick = () => { i--; open = false; draw(); speak(words[i][0]); };
+      document.getElementById('next').onclick = () => { if (last) return home(); i++; open = false; draw(); speak(words[i][0]); };
+    };
+    draw();
+    speak(words[0][0]);
+    window.scrollTo(0, 0);
+  }
+
   function start(modeId, questions) {
-    const qs = questions || shuffle(buildPool(modeId, picked)).slice(0, ROUND);
+    if (modeId === 'card') return cards();
+    const limit = modeId === 'exam' ? Infinity : tab === 'school' ? SCHOOL_ROUND : ROUND;
+    const qs = questions || shuffle(buildPool(modeId, picked)).slice(0, limit);
     quiz = { mode: modeId, qs, i: 0, right: 0, missed: [], retry: !!questions };
     question();
   }
@@ -635,7 +717,7 @@ if (typeof document !== 'undefined') (function () {
         <div class="hint" id="hint"></div>
         <div class="actions" id="actions">
           <button class="btn" id="check">확인</button>
-          <button class="btn ghost" id="showhint">힌트 보기</button>
+          ${q.hint ? '<button class="btn ghost" id="showhint">힌트 보기</button>' : ''}
         </div>`;
     } else {
       body = `
@@ -684,7 +766,7 @@ if (typeof document !== 'undefined') (function () {
         done(q.accepted.has(norm(field.value)), field.value.trim());
       };
       document.getElementById('check').onclick = check;
-      document.getElementById('showhint').onclick = () => { document.getElementById('hint').textContent = '힌트: ' + q.hint; field.focus(); };
+      if (q.hint) document.getElementById('showhint').onclick = () => { document.getElementById('hint').textContent = '힌트: ' + q.hint; field.focus(); };
       field.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); check(); } };
       field.focus();
     } else {
