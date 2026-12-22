@@ -87,10 +87,31 @@
   .foot { margin-top: 26px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
   .linkbtn { background: none; border: 0; padding: 6px 2px; color: var(--muted); text-decoration: underline; font-size: 14px; }
 
-  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 0 14px; padding: 4px; background: var(--soft); border-radius: 14px; }
-  .tabs button { padding: 10px 6px; border: 2px solid transparent; border-radius: 11px; background: none; font-weight: 700; color: var(--muted); }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 4px; margin: 12px 0 14px; padding: 4px; background: var(--soft); border-radius: 14px; }
+  .tabs button { padding: 10px 2px; font-size: 16px; border: 2px solid transparent; border-radius: 11px; background: none; font-weight: 700; color: var(--muted); }
   .tabs button[aria-selected="true"] { background: var(--card); border-color: var(--line); color: var(--ink); }
   .mode .ico.sm { font-size: 14px; }
+
+  /* 교재 */
+  .back { display: inline-block; padding: 4px 0 10px; text-decoration: none; font-weight: 700; }
+  .video { display: inline-block; margin-top: 12px; padding: 8px 14px; border: 2px solid var(--line); border-radius: 99px; background: var(--sun); color: var(--ink); font-weight: 700; font-size: 15px; text-decoration: none; }
+  .points { margin: 0; padding: 14px 16px 14px 34px; background: var(--card); border: 2px solid var(--soft); border-radius: 14px; }
+  .points li + li { margin-top: 8px; }
+  .tablewrap { overflow-x: auto; border: 2px solid var(--line); border-radius: 14px; background: var(--card); }
+  .rule { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .rule th { background: var(--accent-soft); text-align: left; font-size: 14px; }
+  .rule th, .rule td { padding: 9px 12px; vertical-align: top; }
+  .rule td { border-top: 2px solid var(--soft); font-weight: 600; }
+  .rule td + td, .rule th + th { border-left: 2px solid var(--soft); }
+  .rows { display: grid; gap: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 14px; background: var(--card); border: 2px solid var(--soft); border-radius: 12px; }
+  .row:active { border-color: var(--accent); background: var(--accent-soft); }
+  .row .en { display: block; font-size: 19px; font-weight: 700; overflow-wrap: anywhere; }
+  .row .ko { display: block; font-size: 15px; color: var(--muted); }
+  .row .spk { flex: none; font-size: 15px; opacity: .55; }
+  .tip { padding: 14px 16px; background: #fff7d6; border: 2px solid var(--line); border-radius: 14px; }
+  .tip b { display: block; margin-bottom: 6px; }
+  .tip p + p { margin-top: 6px; }
 
   /* 카드 */
   .flip { width: 100%; min-height: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
@@ -181,6 +202,19 @@
 const SETS = [
   {
     id: 'w1', name: '1주차', sub: 'I work + 덧붙이는 표현',
+    lesson: {
+      video: 'https://youtu.be/OGHo7apPWIY',
+      points: [
+        '본 문장 = 주어 + 동사 (예: I work)',
+        '본 문장 뒤에 세부 표현을 붙이면 의미가 늘어나요. 세부 표현은 단어처럼 통째로 외우세요.',
+        '세부 표현은 여러 개 이어 붙일 수 있고, 순서는 처음엔 신경 쓰지 않아도 돼요.',
+        '세부 표현은 끊지 말고 한 덩어리로 빠르게 이어서 말해 보세요.',
+      ],
+      tables: [],
+      tips: [
+        { title: 'I exercise 와 I work out', lines: ['둘 다 "저는 운동을 해요"로 거의 같은 뜻이에요.'] },
+      ],
+    },
     words: [
       ['I work.', '저는 일을 해요.', 'b'],
       ['I study.', '저는 공부를 해요.', 'b'],
@@ -235,6 +269,23 @@ const SETS = [
   },
   {
     id: 'w2', name: '2주차', sub: 'He works · don\'t / doesn\'t',
+    lesson: {
+      video: 'https://youtu.be/yJg0rrmRZhA',
+      points: [
+        '주어가 He / She / 사람 이름(3인칭 단수)이면 현재형 동사에 -s를 붙여요. (I work → He works)',
+        '철자 주의: study → studies, exercise → exercises, work out → works out',
+        '부정문은 동사 앞에 don\'t를 붙여요. (I work → I don\'t work)',
+        '3인칭 단수 부정문은 doesn\'t + 동사원형. 동사에는 -s를 붙이지 않아요. (He doesn\'t work ⭕ / He doesn\'t works ✗)',
+        '긍정문은 동사를, 부정문은 don\'t / doesn\'t를 강조해서 말해요. don\'t의 t는 소리 내지 말고 살짝 끊기만 하세요.',
+      ],
+      tables: [
+        { title: '오늘 배우는 규칙', head: ['주어', '긍정문', '부정문'], rows: [
+          ['I / You', 'I work.', 'I don\'t work.'],
+          ['He / She / 이름', 'He works.', 'He doesn\'t work.'],
+        ] },
+      ],
+      tips: [],
+    },
     words: [
       ['He works.', '그는 일을 해요.', 'b'],
       ['She studies.', '그녀는 공부를 해요.', 'b'],
@@ -289,6 +340,30 @@ const SETS = [
   },
   {
     id: 'w3', name: '3주차', sub: 'be동사 · It\'s tough / I\'m lucky',
+    lesson: {
+      video: 'https://youtu.be/0R6tL0ESm_U',
+      points: [
+        'be동사(am / is)는 혼자서는 뜻이 없어요. 앞뒤 말을 이어 주는 연결 고리예요.',
+        '주어가 I면 am (I\'m), He / She / It / 사람 이름이면 is (He\'s, She\'s, It\'s)',
+        '먼저 행동 문장(무엇을 한다 / 안 한다)을 말하고, 바로 이어서 be동사로 한마디 코멘트를 붙여요.',
+        '그 일·상황에 대한 느낌이면 It\'s (It\'s tough. It\'s amazing.), 나에 대한 말이면 I\'m (I\'m lucky. I\'m tired.)',
+        '표현이 여러 개 이어질 때는 순서를 조금 바꿔도 괜찮아요. (at home by herself every day = every day at home by herself)',
+      ],
+      tables: [
+        { title: '오늘 배우는 규칙', head: ['주어', 'be동사', '줄여서', '예'], rows: [
+          ['I', 'am', 'I\'m', 'I\'m lucky.\n저는 운이 좋아요.'],
+          ['He / She / It / 이름', 'is', 'He\'s, She\'s, It\'s', 'It\'s tough.\n힘들어요.'],
+        ] },
+      ],
+      tips: [
+        { title: 'It\'s tough 와 I\'m tired 는 어떻게 달라요?', lines: [
+          'It\'s tough. → 하루 12시간 일하는 그 일이 힘들다 (상황에 대한 코멘트)',
+          'I\'m tired. → 내가 피곤하다 (나에 대한 말)',
+          'She\'s healthy. / She\'s in good shape. → 그 사람에 대한 말이라서 She\'s',
+          'It\'s amazing. → 불량식품을 전혀 안 먹는 그 일이 놀랍다',
+        ] },
+      ],
+    },
     words: [
       ['I\'m lucky.', '저는 운이 좋아요.', 'b'],
       ['I\'m tired.', '저는 피곤해요.', 'b'],
@@ -347,6 +422,38 @@ const SETS = [
   },
   {
     id: 'w4', name: '4주차', sub: '현재 · 과거 · 미래 (drove / going to)',
+    lesson: {
+      video: 'https://youtu.be/c7_IqzxcaS0',
+      points: [
+        '평소에 하는 일은 현재형, 이미 한 일은 과거형, 앞으로 할 일은 미래형으로 말해요.',
+        '과거형은 뭔가를 붙이거나 빼는 게 아니라 동사 자체를 과거 형태로 바꿔요. (drive → drove, leave → left, go → went)',
+        '과거형 목록을 통째로 외우지 말고, 문장을 만들다가 필요한 동사만 그때그때 찾아서 외워요.',
+        '과거형은 주어가 누구든 모양이 같아요. (I drove / She drove) 3인칭 -s는 현재형에서만 신경 써요.',
+        '과거 부정문은 didn\'t + 동사원형. (I didn\'t go ⭕ / I didn\'t went ✗)',
+        '미래형은 be going to + 동사원형: I\'m going to / She\'s going to. 여기서 going to는 \'가다\'라는 뜻이 전혀 없어요.',
+        '발음은 붙여서 "암거나" (I\'m gonna)처럼. 미래 부정문은 not만 넣어요: I\'m not going to / She\'s not going to',
+        '한 시제만 반복하지 말고 현재 · 과거 · 미래를 번갈아 말하면서 차이를 느껴요.',
+      ],
+      tables: [
+        { title: '오늘 배우는 규칙', head: ['시제', '긍정문', '부정문'], rows: [
+          ['현재\n(평소)', 'I drive to work.\nShe drives to work.', 'I don\'t drive to work.\nShe doesn\'t drive to work.'],
+          ['과거\n(이미 한 일)', 'I drove to work.\nShe drove to work.', 'I didn\'t drive to work.\nShe didn\'t drive to work.'],
+          ['미래\n(앞으로 할 일)', 'I\'m going to drive to work.\nShe\'s going to drive to work.', 'I\'m not going to drive to work.\nShe\'s not going to drive to work.'],
+        ] },
+        { title: '과거형 외우기 (이번 주에 쓰는 동사만)', head: ['동사원형', '과거형', '뜻'], rows: [
+          ['drive', 'drove', '운전하다'], ['leave', 'left', '출발하다, 떠나다'], ['go', 'went', '가다'], ['say', 'said', '말하다'],
+          ['take', 'took', '타다'], ['work', 'worked', '일하다'], ['believe', 'believed', '믿다'],
+        ] },
+      ],
+      tips: [
+        { title: 'going to는 \'가다\'가 아니에요!', lines: [
+          'I\'m going to drive to work. → 저는 운전해서 출근할 거예요 (어디에 간다는 뜻 없음, 순수한 미래)',
+          '발음: I\'m going to → 아임 고잉 투 → 암거나 (I\'m gonna) 처럼 한 덩어리로 붙여요',
+          '3인칭 -s: She drives (현재) → She drove (과거, -s 없음) → She\'s going to drive (미래, 동사원형)',
+          'leave vs start: \'출발하다\'는 leave가 가장 자연스러워요. start는 \'시작하다\'예요.',
+        ] },
+      ],
+    },
     words: [
       ['I drive to work.', '저는 운전해서 출근해요.', 'b'],
       ['I drove to work.', '저는 운전해서 출근했어요.', 'b'],
@@ -586,8 +693,9 @@ if (typeof document !== 'undefined') (function () {
     sel.school = [SCHOOL[0].id];
     store.set('school', sel.school); store.set('schoolSeen', SCHOOL[0].id);
   }
-  let tab = store.get('tab', 'week') === 'school' ? 'school' : 'week';
-  let picked = sel[tab];
+  let tab = store.get('tab', 'study');
+  if (!['study', 'week', 'school'].includes(tab)) tab = 'study';
+  let picked = sel[tab] || [];
   let sound = store.get('sound', true);
   let quiz = null;
 
@@ -603,8 +711,77 @@ if (typeof document !== 'undefined') (function () {
 
   const bestKey = id => 'best:' + id + ':' + picked.slice().sort().join('+');
 
+  const TABS = [['study', '교재'], ['week', '주차 퀴즈'], ['school', '학교 단어시험']];
+  const head = () => `
+      <h1>영어 공부</h1>
+      <div class="tabs" role="tablist">${TABS.map(t => `<button role="tab" data-tab="${t[0]}" aria-selected="${tab === t[0]}">${t[1]}</button>`).join('')}</div>`;
+  function goTab(t) { tab = t; picked = sel[tab] || []; store.set('tab', tab); home(); }
+  function bindTabs() { app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => goTab(b.dataset.tab)); }
+
+  // 교재: 주차별 학습 내용을 읽는 곳 (점수 없음)
+  function studyHome() {
+    const card = (s, ico, desc) => `
+      <button class="mode box" data-lesson="${s.id}">
+        <span class="ico ${ico.length > 2 ? 'sm' : ''}">${ico}</span>
+        <span><b>${esc(s.name)}</b><small>${esc(desc)}</small></span>
+        <span class="best">보기 ›</span>
+      </button>`;
+    app.innerHTML = `
+      ${head()}
+      <p class="lead">배운 내용을 읽고, 눌러서 발음을 들어 봐요. 다 읽으면 퀴즈로 확인해요.</p>
+      <h2>주차별 교재</h2>
+      <div class="modes">${WEEK.map(s => card(s, s.lesson ? s.name.replace('주차', '') : '가', s.sub)).join('')}</div>
+      <h2>학교 단어시험 단어</h2>
+      <div class="modes">${SCHOOL.map(s => card(s, 'abc', s.words.length + '개 · ' + s.words.slice(0, 3).map(w => w[0]).join(', ') + ' …')).join('')}</div>
+      <div class="foot">
+        <button class="linkbtn" id="snd">${sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'}</button>
+      </div>`;
+    bindTabs();
+    app.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => lesson(b.dataset.lesson));
+    document.getElementById('snd').onclick = () => { sound = !sound; store.set('sound', sound); home(); };
+    window.scrollTo(0, 0);
+  }
+
+  function lesson(id) {
+    const s = SETS.find(x => x.id === id), L = s.lesson || { points: [], tables: [], tips: [] };
+    const br = t => esc(t).replace(/\n/g, '<br>');
+    const rows = items => `<div class="rows">${items.map(([en, ko]) => `
+      <button class="row" data-say="${esc(en)}"><span><span class="en">${esc(en)}</span><span class="ko">${esc(ko)}</span></span><span class="spk" aria-hidden="true">🔊</span></button>`).join('')}</div>`;
+    const kind = k => s.words.filter(w => w[2] === k);
+    const parts = [];
+    if (L.points.length) parts.push(['꼭 기억해요', `<ul class="points">${L.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`]);
+    L.tables.forEach(t => parts.push([t.title, `<div class="tablewrap"><table class="rule"><thead><tr>${t.head.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${br(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`]));
+    if (kind('b').length) parts.push(['본 문장', rows(kind('b'))]);
+    if (kind('e').length) parts.push([s.id === 'w1' ? '덧붙이는 표현 (통째로 외우기)' : '새로 배우는 표현 (통째로 외우기)', rows(kind('e'))]);
+    const plain = s.words.filter(w => w[2] === 'f' || w[2] === 's');
+    if (plain.length) parts.push(['단어', rows(plain)]);
+    const sents = s.sents.slice(0, 10).map(([ko, spec]) => [parseSent(spec).text, ko]);
+    if (sents.length) parts.push(['문장', rows(sents)]);
+    L.tips.forEach(t => parts.push(['더 알아보기', `<div class="tip"><b>${esc(t.title)}</b>${t.lines.map(l => `<p>${esc(l)}</p>`).join('')}</div>`]));
+    app.innerHTML = `
+      <button class="linkbtn back" id="back">← 교재 목록</button>
+      <h1>${esc(s.name)}${s.lesson ? ' 교재' : ''}</h1>
+      <p class="lead">${esc(s.lesson ? s.sub : '단어 ' + s.words.length + '개')} · 줄을 누르면 발음을 들을 수 있어요.</p>
+      ${L.video ? `<a class="video" href="${esc(L.video)}" target="_blank" rel="noopener">▶ 영상 먼저 보기</a>` : ''}
+      ${parts.map((p, i) => `<h2>${i + 1}. ${esc(p[0])}</h2>${p[1]}`).join('')}
+      <div class="actions" style="margin-top:26px">
+        <button class="btn" id="toquiz">${s.school ? '이 단어로 시험 공부하기' : '이 내용으로 퀴즈 풀기'}</button>
+        <button class="btn ghost" id="back2">교재 목록으로</button>
+      </div>`;
+    app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => speak(b.dataset.say));
+    document.getElementById('back').onclick = document.getElementById('back2').onclick = home;
+    document.getElementById('toquiz').onclick = () => {
+      const t = s.school ? 'school' : 'week';
+      sel[t] = [s.id]; store.set(s.school ? 'school' : 'sets', sel[t]);
+      goTab(t);
+    };
+    window.scrollTo(0, 0);
+  }
+
   function home() {
     quiz = null;
+    if (tab === 'study') return studyHome();
     const school = tab === 'school';
     const sets = (school ? SCHOOL : WEEK).map(s => `
       <button class="set" data-set="${s.id}" aria-pressed="${picked.includes(s.id)}">
@@ -623,11 +800,7 @@ if (typeof document !== 'undefined') (function () {
     }).join('');
     const nWords = buildPool('card', picked).length;
     app.innerHTML = `
-      <h1>영어 공부</h1>
-      <div class="tabs" role="tablist">
-        <button role="tab" data-tab="week" aria-selected="${!school}">주차별 문장</button>
-        <button role="tab" data-tab="school" aria-selected="${school}">학교 단어시험</button>
-      </div>
+      ${head()}
       <p class="lead">${school ? '학교 단어시험에 나오는 단어를 외우고 시험처럼 풀어 봐요.' : '학습지에서 배운 단어와 문장을 풀어 봐요.'}</p>
       <h2>${school ? '1. 시험을 골라요 <span style="font-weight:400">· 지난 시험도 같이 고를 수 있어요</span>' : '1. 범위를 골라요'}</h2>
       <div class="sets">${sets}</div>
@@ -637,10 +810,7 @@ if (typeof document !== 'undefined') (function () {
         <button class="linkbtn" id="snd">${sound ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'}</button>
         <button class="linkbtn" id="reset">기록 지우기</button>
       </div>`;
-    app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-      tab = b.dataset.tab; picked = sel[tab]; store.set('tab', tab);
-      home();
-    });
+    bindTabs();
     app.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
       const id = b.dataset.set;
       picked = sel[tab] = picked.includes(id) ? picked.filter(x => x !== id) : picked.concat(id);
