@@ -194,7 +194,7 @@
 
 <script>
 /* ───────── 학습 내용 (1~4주차 학습지) ─────────
-   words : [영어, 뜻, 종류]  종류 b=본 문장, e=표현, p=과거형, f=음식 단어, s=학교 단어시험
+   words : [영어, 뜻, 종류]  종류 b=본 문장, e=표현, p=과거형, s=학교 단어시험
    blanks: [뜻, 빈칸 문장, 정답, 보기들]
    sents : [뜻, 문장]  " | " 로 덩어리를 나누고, " || " 뒤의 덩어리는 순서가 바뀌어도 정답,
            " / " 는 문장(절)을 나눔
@@ -527,19 +527,19 @@ const SETS = [
       ['그는 사무실에 가지 않았어요.', 'He | didn\'t | go | to the office.'],
     ],
   },
+  /* ── 학교 단어시험: 새 시험이 생기면 아래에 s3, s4 … 으로 이어서 추가 ── */
   {
-    id: 'food', name: '음식 단어', sub: '단어쓰기 학습지 12개',
+    id: 's1', school: true, name: '단어시험 1회',
     words: [
-      ['curry', '카레', 'f'], ['water', '물', 'f'], ['juice', '주스', 'f'], ['milk', '우유', 'f'],
-      ['want', '원하다', 'f'], ['beef', '소고기', 'f'], ['snack', '간식, 과자', 'f'], ['spaghetti', '스파게티', 'f'],
-      ['some', '약간의', 'f'], ['please', '제발, 부탁할 때', 'f'], ['hamburger', '햄버거', 'f'], ['chicken', '치킨, 닭고기', 'f'],
+      ['curry', '카레', 's'], ['water', '물', 's'], ['juice', '주스', 's'], ['milk', '우유', 's'],
+      ['want', '원하다', 's'], ['beef', '소고기', 's'], ['snack', '간식, 과자', 's'], ['spaghetti', '스파게티', 's'],
+      ['some', '약간의', 's'], ['please', '제발, 부탁할 때', 's'], ['hamburger', '햄버거', 's'], ['chicken', '치킨, 닭고기', 's'],
     ],
     blanks: [],
     sents: [],
   },
-  /* ── 학교 단어시험: 새 시험이 생기면 아래에 s2, s3 … 으로 이어서 추가 ── */
   {
-    id: 's1', school: true, name: '단어시험 1회',
+    id: 's2', school: true, name: '단어시험 2회',
     words: [
       ['hundred', '100', 's'], ['thousand', '1000', 's'], ['hairpin', '머리핀', 's'], ['take', '사다', 's'],
       ['jump rope', '줄넘기', 's'], ['soccer ball', '축구공', 's'], ['toy car', '장난감 차', 's'],
@@ -754,7 +754,7 @@ if (typeof document !== 'undefined') (function () {
       <tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${br(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`]));
     if (kind('b').length) parts.push(['본 문장', rows(kind('b'))]);
     if (kind('e').length) parts.push([s.id === 'w1' ? '덧붙이는 표현 (통째로 외우기)' : '새로 배우는 표현 (통째로 외우기)', rows(kind('e'))]);
-    const plain = s.words.filter(w => w[2] === 'f' || w[2] === 's');
+    const plain = s.words.filter(w => w[2] === 's');
     if (plain.length) parts.push(['단어', rows(plain)]);
     const sents = s.sents.slice(0, 10).map(([ko, spec]) => [parseSent(spec).text, ko]);
     if (sents.length) parts.push(['문장', rows(sents)]);
